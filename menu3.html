@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menu - Live</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FF4757; 
+            --dark: #2F3542;
+            --grey: #F1F2F6;
+            --white: #FFFFFF;
+            --shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAFAFA;
+            margin: 0;
+            padding-bottom: 50px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- HERO HEADER --- */
+        .hero {
+            background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80');
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.9));
+        }
+
+        .restaurant-info {
+            position: absolute;
+            bottom: 60px; /* Moved up to make room for search */
+            left: 20px;
+            color: white;
+            z-index: 2;
+        }
+
+        .restaurant-info h1 { margin: 0; font-size: 26px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+
+        /* --- SEARCH BAR --- */
+        .search-wrapper {
+            position: absolute;
+            bottom: -20px; /* Halfway out of the header */
+            left: 0; 
+            right: 0;
+            padding: 0 20px;
+            z-index: 101; /* Above everything */
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 30px;
+            border: none;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            outline: none;
+            box-sizing: border-box; /* Fix padding width issue */
+        }
+
+        /* --- STICKY NAV --- */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            padding: 35px 10px 15px 10px; /* Extra top padding for search bar space */
+            white-space: nowrap;
+            overflow-x: auto;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 8px;
+            scrollbar-width: none; 
+            -ms-overflow-style: none;
+        }
+        .sticky-nav::-webkit-scrollbar { display: none; }
+
+        .nav-pill {
+            display: inline-block;
+            padding: 8px 18px;
+            background: var(--grey);
+            color: var(--dark);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-pill.active {
+            background: var(--dark);
+            color: var(--white);
+            border-color: var(--dark);
+        }
+
+        /* --- CONTENT AREA --- */
+        .content-area { padding: 10px 15px; }
+
+        .category-section {
+            scroll-margin-top: 140px; /* Offset for header + nav */
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-left: 5px;
+        }
+
+        /* --- GRID LAYOUT --- */
+        .items-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px;
+        }
+
+        /* --- ITEM CARD --- */
+        .item-card {
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #eee;
+        }
+
+        .card-image {
+            height: 130px;
+            width: 100%;
+            background-color: #eee;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .card-content {
+            padding: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+            color: var(--dark);
+            line-height: 1.2;
+        }
+
+        .card-desc {
+            font-size: 11px;
+            color: #888;
+            margin: 0 0 10px 0;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .price-tag {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: auto;
+        }
+
+        /* Sold Out Styling */
+        .item-card.sold-out { opacity: 0.6; }
+        .item-card.sold-out .card-image { filter: grayscale(100%); }
+        .item-card.sold-out .price-tag { color: #888; text-decoration: line-through; }
+        
+        .badge-sold {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            border-radius: 4px;
+            margin: 8px;
+            top: 0; left: 0;
+        }
+
+        /* Loader */
+        .loader { text-align: center; margin-top: 80px; color: #888; font-size: 14px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <div class="restaurant-info">
+            <h1>THE BURGER LAB</h1>
+            <p>Menu & Prices</p>
+        </div>
+        <div class="search-wrapper">
+            <input type="text" id="search-input" placeholder="Search for burgers, drinks...">
+        </div>
+    </div>
+
+    <div class="sticky-nav" id="nav-bar"></div>
+
+    <div class="content-area" id="menu-container">
+        <div class="loader">Loading Menu...</div>
+    </div>
+
+    <script>
+        // 🔴 YOUR APP SCRIPT URL
+        const scriptBase = 'https://script.google.com/macros/s/AKfycbxBUfIN99vEmrx8r19rQH0ew9aL15FyFMiq2aeM5uV9xuhTX_bsCLSpJNPdyoxsfpvT/exec';
+        
+        // Handle ?branch=Zayed logic
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentBranch = urlParams.get('branch') || 'Maadi'; 
+        const API_URL = `${scriptBase}?branch=${currentBranch}`;
+
+        // 🟢 Fallback Images
+        const randomFoodImages = [
+            'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=60', // Burger
+            'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=60', // Pizza
+            'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=60', // Salad
+            'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=500&q=60'  // Dessert
+        ];
+
+        let allMenuItems = []; // Store data globally for search
+
+        async function initApp() {
+            try {
+                const response = await fetch(API_URL);
+                allMenuItems = await response.json();
+                renderApp(allMenuItems);
+                
+                // Activate Search Listener
+                document.getElementById('search-input').addEventListener('input', (e) => {
+                    const term = e.target.value.toLowerCase();
+                    const filtered = allMenuItems.filter(item => 
+                        (item['Item Name'] || item.Item).toLowerCase().includes(term) || 
+                        (item.Category).toLowerCase().includes(term)
+                    );
+                    renderApp(filtered);
+                });
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('menu-container').innerHTML = '<p style="text-align:center; padding-top:50px">Failed to load data. <br> Check console.</p>';
+            }
+        }
+
+        function renderApp(items) {
+            const container = document.getElementById('menu-container');
+            const navBar = document.getElementById('nav-bar');
+            
+            container.innerHTML = ''; 
+            navBar.innerHTML = ''; 
+
+            if (items.length === 0) {
+                container.innerHTML = '<p style="text-align:center; margin-top:50px; color:#888;">No items found.</p>';
+                return;
+            }
+
+            const grouped = {};
+            items.forEach(item => {
+                const cat = item.Category || 'Others';
+                if (!grouped[cat]) grouped[cat] = [];
+                grouped[cat].push(item);
+            });
+
+            let index = 0;
+            for (const [category, categoryItems] of Object.entries(grouped)) {
+                
+                // 1. Nav Pill
+                const pill = document.createElement('div');
+                pill.className = `nav-pill ${index === 0 ? 'active' : ''}`;
+                pill.innerText = category;
+                
+                const sectionId = `cat-${index}`;
+                
+                pill.onclick = function() {
+                    const section = document.getElementById(sectionId);
+                    if(section) {
+                        section.scrollIntoView({ behavior: 'smooth' });
+                        document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                };
+                navBar.appendChild(pill);
+
+                // 2. Section
+                const section = document.createElement('div');
+                section.className = 'category-section'; 
+                section.id = sectionId;
+                section.innerHTML = `<div class="category-title">${category}</div>`;
+                
+                const grid = document.createElement('div');
+                grid.className = 'items-grid';
+
+                categoryItems.forEach(item => {
+                    let status = String(item.Available).toLowerCase();
+                    const isAvailable = (status === 'true' || status === 'yes' || status === '1');
+                    
+                    let imgUrl = item['Image URL'];
+                    if (!imgUrl || !imgUrl.startsWith('http')) {
+                        imgUrl = randomFoodImages[Math.floor(Math.random() * randomFoodImages.length)];
+                    }
+
+                    const card = document.createElement('div');
+                    card.className = isAvailable ? 'item-card' : 'item-card sold-out';
+                    
+                    const soldBadge = isAvailable ? '' : '<div class="badge-sold">SOLD OUT</div>';
+
+                    card.innerHTML = `
+                        <div class="card-image" style="background-image: url('${imgUrl}');">
+                            ${soldBadge}
+                        </div>
+                        <div class="card-content">
+                            <h3 class="card-title">${item['Item Name'] || item.Item}</h3>
+                            <p class="card-desc">${item.Description || ''}</p>
+                            <span class="price-tag">${item.Price} EGP</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
+                index++;
+            }
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
